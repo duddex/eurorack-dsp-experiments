@@ -8,6 +8,10 @@ submodule; every experiment lives in `tools/` and links against it directly.
 This is an unofficial personal project. "Mutable Instruments" is a trademark of
 its owner; nothing here is affiliated with or endorsed by it.
 
+The experiments in `tools/` were built with
+[GitHub Copilot](https://github.com/features/copilot), from my prompts and
+design decisions.
+
 ## Layout
 
 | Path | Contents |
