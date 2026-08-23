@@ -15,7 +15,7 @@ experiment lives in `tools/` and links against it directly.
 
 ## Getting the sources
 
-```sh
+```powershell
 git clone <this repo>
 cd MutableInstrumentsExperiments
 git submodule update --init --recursive
@@ -27,14 +27,13 @@ The `--recursive` flag matters: `eurorack` has its own submodules (`stmlib`,
 ## Prerequisites
 
 A MinGW-w64 toolchain and GNU make. With [MSYS2](https://www.msys2.org/)
-installed in `C:\msys64`:
+installed in `C:\msys64`, from an MSYS2 shell:
 
 ```sh
 pacman -S mingw-w64-x86_64-gcc make
 ```
 
-Build from an MSYS2 shell, or from PowerShell after putting the toolchain on
-`PATH`:
+The tools are then built from PowerShell after putting the toolchain on `PATH`:
 
 ```powershell
 $env:PATH = "C:\msys64\mingw64\bin;C:\msys64\usr\bin;$env:PATH"
@@ -44,8 +43,8 @@ $env:PATH = "C:\msys64\mingw64\bin;C:\msys64\usr\bin;$env:PATH"
 
 Each tool has its own `Makefile`:
 
-```sh
-cd tools/drumloop
+```powershell
+cd tools\drumloop
 make
 ```
 

@@ -9,11 +9,12 @@ envelopes and filter tables are hardcoded for it.
 
 ## Build
 
-From an MSYS2 shell, or PowerShell with `C:\msys64\mingw64\bin` and
-`C:\msys64\usr\bin` on `PATH`:
+From PowerShell, with `C:\msys64\mingw64\bin` and `C:\msys64\usr\bin` on
+`PATH`:
 
-```sh
-cd tools/drumloop
+```powershell
+$env:PATH = "C:\msys64\mingw64\bin;C:\msys64\usr\bin;$env:PATH"
+cd tools\drumloop
 make
 ```
 
@@ -27,8 +28,8 @@ sources `bass_drum.cc`, `snare_drum.cc`, `high_hat.cc`, `fm_drum.cc`,
 
 ## Usage
 
-```sh
-drumloop.exe [options]
+```powershell
+.\drumloop.exe [options]
 ```
 
 ### Global options
@@ -86,30 +87,30 @@ has no parameters in Peaks; only its gain and pattern can be changed.
 
 Default loop at 92 BPM with sixteenth-note hats:
 
-```sh
-drumloop.exe -t 92 --hh "xoxoxoxoxoxoxoxo" -o funk.wav
+```powershell
+.\drumloop.exe -t 92 --hh "xoxoxoxoxoxoxoxo" -o funk.wav
 ```
 
 Four bars, tuned-down kick with a long decay, snare with a ghost note:
 
-```sh
-drumloop.exe -t 84 -b 4 \
-    --bd "X..x..X...X..x.." --bd-params 24000,55000,20000,60000 \
-    --sd "....X.....o.X..." \
+```powershell
+.\drumloop.exe -t 84 -b 4 `
+    --bd "X..x..X...X..x.." --bd-params 24000,55000,20000,60000 `
+    --sd "....X.....o.X..." `
     -o slow.wav
 ```
 
 FM drum as a tom-like accent, hi-hat muted, no normalization:
 
-```sh
-drumloop.exe --hh-gain 0 --fm "..x...x...x...x." --fm-params 18000,20000,50000,0 \
+```powershell
+.\drumloop.exe --hh-gain 0 --fm "..x...x...x...x." --fm-params 18000,20000,50000,0 `
     --no-normalize --master 0.5 -o toms.wav
 ```
 
 Triplet feel by using 12 steps per bar:
 
-```sh
-drumloop.exe -s 12 --bd "X..x..X..x.." --sd "...X.....X.." --hh "xoxoxoxoxoxo"
+```powershell
+.\drumloop.exe -s 12 --bd "X..x..X..x.." --sd "...X.....X.." --hh "xoxoxoxoxoxo"
 ```
 
 ## Implementation notes
