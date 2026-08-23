@@ -60,6 +60,14 @@ firmware-specific assumptions belongs in the tool.
 
 ## License
 
-The code in `eurorack/` is © Emilie Gillet and is covered by its own licenses
-(MIT for most modules, GPLv3 for some files) — see that submodule for details.
-The experiments in `tools/` are provided as-is for personal exploration.
+The experiments in `tools/` are released under the [MIT License](LICENSE).
+
+The DSP code they build on comes from `eurorack/`, which is © Emilie Gillet.
+Everything used here (Peaks and `stmlib`) is MIT licensed, and its notice is
+reproduced in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — that file must
+accompany any binary built from this repository. Other parts of the submodule
+are GPLv3 (the AVR modules, `peaks/test/peaks_test.cc`, `stmlib/ui/event_queue.h`)
+and are not used.
+
+"Mutable Instruments" is a trademark of its owner; nothing here is affiliated
+with or endorsed by it.
