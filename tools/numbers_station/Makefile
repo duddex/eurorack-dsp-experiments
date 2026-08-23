@@ -1,0 +1,36 @@
+EURORACK ?= ../../eurorack
+
+CXX      ?= g++
+CXXFLAGS := -O2 -g -Wall -DTEST -I$(EURORACK) $(CXXFLAGS)
+LDFLAGS  := -static-libgcc -static-libstdc++
+
+TARGET    = numbers_station.exe
+BUILD_DIR = build
+
+VPATH = .:$(EURORACK)/peaks:$(EURORACK)/peaks/number_station:$(EURORACK)/stmlib/utils
+
+CC_FILES = numbers_station.cc \
+	number_station.cc \
+	resources.cc \
+	random.cc
+
+OBJS = $(addprefix $(BUILD_DIR)/,$(CC_FILES:.cc=.o))
+
+all: $(TARGET)
+
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
+
+$(BUILD_DIR)/%.o: %.cc | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(TARGET): $(OBJS)
+	$(CXX) -o $@ $(OBJS) $(LDFLAGS)
+
+demo: $(TARGET)
+	./$(TARGET) -o numbers_station.wav
+
+clean:
+	rm -rf $(BUILD_DIR) $(TARGET)
+
+.PHONY: all demo clean

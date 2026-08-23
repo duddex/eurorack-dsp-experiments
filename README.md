@@ -19,6 +19,7 @@ design decisions.
 | `eurorack/` | Submodule: `pichenettes/eurorack` (Peaks, Braids, Clouds, ... plus `stmlib`) |
 | `tools/` | The experiments, one directory per program |
 | `tools/drumloop/` | Drum loop renderer using the Peaks drum models — see its [README](tools/drumloop/README.md) |
+| `tools/numbers_station/` | Shortwave numbers station using the Peaks number station model — see its [README](tools/numbers_station/README.md) |
 
 ## Getting the sources
 
