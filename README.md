@@ -1,9 +1,12 @@
-# Mutable Instruments Experiments
+# eurorack-dsp-experiments
 
-A workspace for small, standalone command line experiments built on top of the
-[Mutable Instruments eurorack](https://github.com/pichenettes/eurorack) DSP
-sources. The firmware code is pulled in unmodified as a git submodule; every
-experiment lives in `tools/` and links against it directly.
+Command line experiments built on Mutable Instruments' open-source eurorack DSP
+code. The firmware sources are pulled in unmodified from
+[pichenettes/eurorack](https://github.com/pichenettes/eurorack) as a git
+submodule; every experiment lives in `tools/` and links against it directly.
+
+This is an unofficial personal project. "Mutable Instruments" is a trademark of
+its owner; nothing here is affiliated with or endorsed by it.
 
 ## Layout
 
@@ -16,8 +19,8 @@ experiment lives in `tools/` and links against it directly.
 ## Getting the sources
 
 ```powershell
-git clone <this repo>
-cd MutableInstrumentsExperiments
+git clone https://github.com/duddex/eurorack-dsp-experiments.git
+cd eurorack-dsp-experiments
 git submodule update --init --recursive
 ```
 
@@ -68,6 +71,3 @@ reproduced in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — that file mus
 accompany any binary built from this repository. Other parts of the submodule
 are GPLv3 (the AVR modules, `peaks/test/peaks_test.cc`, `stmlib/ui/event_queue.h`)
 and are not used.
-
-"Mutable Instruments" is a trademark of its owner; nothing here is affiliated
-with or endorsed by it.
