@@ -1,6 +1,8 @@
 EURORACK ?= ../eurorack
 
 CXX      ?= g++
+# -DTEST is the stmlib switch for host builds: it drops the .ramtext section
+# attribute and swaps the ARM inline assembly in stmlib/dsp/dsp.h for plain C++.
 CXXFLAGS := -O2 -g -Wall -DTEST -I$(EURORACK) $(CXXFLAGS)
 LDFLAGS  := -static-libgcc -static-libstdc++
 
