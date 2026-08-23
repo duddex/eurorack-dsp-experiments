@@ -3,12 +3,13 @@
 Command line experiments built on Mutable Instruments' open-source eurorack DSP
 code. The firmware sources are pulled in unmodified from
 [pichenettes/eurorack](https://github.com/pichenettes/eurorack) as a git
-submodule; every experiment lives in `tools/` and links against it directly.
+submodule; each experiment is a top-level directory that links against it
+directly.
 
 This is an unofficial personal project. "Mutable Instruments" is a trademark of
 its owner; nothing here is affiliated with or endorsed by it.
 
-The experiments in `tools/` were built with
+The experiments here were built with
 [GitHub Copilot](https://github.com/features/copilot), from my prompts and
 design decisions.
 
@@ -17,9 +18,8 @@ design decisions.
 | Path | Contents |
 | --- | --- |
 | `eurorack/` | Submodule: `pichenettes/eurorack` (Peaks, Braids, Clouds, ... plus `stmlib`) |
-| `tools/` | The experiments, one directory per program |
-| `tools/drumloop/` | Drum loop renderer using the Peaks drum models — see its [README](tools/drumloop/README.md) |
-| `tools/numbers_station/` | Shortwave numbers station using the Peaks number station model — see its [README](tools/numbers_station/README.md) |
+| `drumloop/` | Drum loop renderer using the Peaks drum models — see its [README](drumloop/README.md) |
+| `numbers_station/` | Shortwave numbers station using the Peaks number station model — see its [README](numbers_station/README.md) |
 
 ## Getting the sources
 
@@ -52,7 +52,7 @@ $env:PATH = "C:\msys64\mingw64\bin;C:\msys64\usr\bin;$env:PATH"
 Each tool has its own `Makefile`:
 
 ```powershell
-cd tools\drumloop
+cd drumloop
 make
 ```
 
@@ -68,7 +68,8 @@ firmware-specific assumptions belongs in the tool.
 
 ## License
 
-The experiments in `tools/` are released under the [MIT License](LICENSE).
+The experiments in this repository are released under the
+[MIT License](LICENSE).
 
 The DSP code they build on comes from `eurorack/`, which is © Emilie Gillet.
 Everything used here (Peaks and `stmlib`) is MIT licensed, and its notice is

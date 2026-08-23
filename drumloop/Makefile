@@ -1,4 +1,4 @@
-EURORACK ?= ../../eurorack
+EURORACK ?= ../eurorack
 
 CXX      ?= g++
 CXXFLAGS := -O2 -g -Wall -DTEST -I$(EURORACK) $(CXXFLAGS)

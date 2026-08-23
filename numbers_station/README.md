@@ -55,7 +55,7 @@ From PowerShell, with `C:\msys64\mingw64\bin` and `C:\msys64\usr\bin` on
 
 ```powershell
 $env:PATH = "C:\msys64\mingw64\bin;C:\msys64\usr\bin;$env:PATH"
-cd tools\numbers_station
+cd numbers_station
 make
 ```
 

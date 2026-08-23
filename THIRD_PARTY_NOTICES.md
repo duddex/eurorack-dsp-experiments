@@ -46,7 +46,7 @@ the MIT notice above:
 
 ## Parts of the submodule that are *not* MIT
 
-These are deliberately not used by anything in `tools/`, and must not be linked
+These are deliberately not used by any tool here, and must not be linked
 into a tool that is distributed under a permissive license:
 
 - `eurorack/peaks/test/peaks_test.cc` — GPLv3
