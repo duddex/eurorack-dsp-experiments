@@ -119,6 +119,13 @@ Each takes a raw Peaks parameter value in `0..65535`.
 
 ## Examples
 
+A five second sample, for a quick listen — one group of four digits, with the
+carrier fading up before it and out after:
+
+```powershell
+.\numbers_station.exe --intro 500 -n 1 -d 4 --pause 0 --tail 900 -o example.wav
+```
+
 A standard transmission — ten groups of five, each read twice:
 
 ```powershell
@@ -144,6 +151,17 @@ Tone mode, closer to a pre-speech-synthesis station:
 .\numbers_station.exe -m tone -n 12 -d 5 --slot 500 --gate 250 -o tones.wav
 ```
 
+Beeps only — tone mode with the static and grit turned down:
+
+```powershell
+.\numbers_station.exe -m tone --noise 0 --distortion 0 `
+    --slot 400 --gate 200 --pause 600 --intro 0 --tail 300 -o beeps.wav
+```
+
+The model always mixes in a little noise and always runs its ring modulator and
+wavefolder, so the result is quiet rather than silent between beeps — roughly
+40 dB below the tones.
+
 Reproduce a specific transmission by fixing the seed:
 
 ```powershell
@@ -164,6 +182,11 @@ Reproduce a specific transmission by fixing the seed:
   firmware (`wav_digits` in `peaks/resources.cc`), played back at roughly 6 kHz
   at the default pitch. In tone mode the model emits one of only four pitches,
   so printed digits are `0`..`3` rather than `0`..`9`.
+- A digit plays to the end of its sample regardless of the gate, so `--slot`
+  is what decides whether it is heard in full. The samples run from about 0.47 s
+  ("eight") to about 0.82 s ("zero") at the default pitch, which is why the
+  default slot is 900 ms. Lowering `--tone` slows playback down and needs a
+  longer slot to match.
 - The model runs its noise generator continuously, so the intro, the gaps
   between groups and the tail are not silence — they are the carrier hiss the
   station sits in.
