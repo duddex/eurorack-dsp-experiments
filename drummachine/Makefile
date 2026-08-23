@@ -5,8 +5,9 @@ CXX      ?= g++
 # -DTEST is the stmlib switch for host builds: it drops the .ramtext section
 # attribute and swaps the ARM inline assembly in stmlib/dsp/dsp.h for plain C++.
 CXXFLAGS := -O2 -g -Wall -DTEST -I$(EURORACK) -I$(ROOT) $(CXXFLAGS)
-# -lwinmm provides waveOut, the Windows multimedia playback API.
-LDFLAGS  := -static-libgcc -static-libstdc++ -lwinmm
+# -lwinmm provides waveOut, the Windows multimedia playback API; -static avoids
+# a runtime dependency on the MSYS2 copy of libwinpthread.
+LDFLAGS  := -static -lwinmm
 
 TARGET    = drummachine.exe
 BUILD_DIR = build

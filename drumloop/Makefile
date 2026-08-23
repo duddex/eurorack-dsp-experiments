@@ -4,7 +4,8 @@ CXX      ?= g++
 # -DTEST is the stmlib switch for host builds: it drops the .ramtext section
 # attribute and swaps the ARM inline assembly in stmlib/dsp/dsp.h for plain C++.
 CXXFLAGS := -O2 -g -Wall -DTEST -I$(EURORACK) $(CXXFLAGS)
-LDFLAGS  := -static-libgcc -static-libstdc++
+# -static avoids a runtime dependency on the MSYS2 copy of libwinpthread.
+LDFLAGS  := -static
 
 TARGET    = drumloop.exe
 BUILD_DIR = build
