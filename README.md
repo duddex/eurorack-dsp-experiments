@@ -18,7 +18,9 @@ design decisions.
 | Path | Contents |
 | --- | --- |
 | `eurorack/` | Submodule: `pichenettes/eurorack` (Peaks, Braids, Clouds, ... plus `stmlib`) |
+| `audio/` | Shared realtime audio output for Windows (`waveOut`) |
 | `drumloop/` | Drum loop renderer using the Peaks drum models — see its [README](drumloop/README.md) |
+| `drummachine/` | The same drums, played in realtime — see its [README](drummachine/README.md) |
 | `numbers_station/` | Shortwave numbers station using the Peaks number station model — see its [README](numbers_station/README.md) |
 
 ## Getting the sources
@@ -57,6 +59,10 @@ make
 ```
 
 `make clean` removes the build directory and the executable.
+
+Realtime tools additionally link `-lwinmm` for Windows `waveOut` playback. That
+needs no extra packages — mingw-w64 already provides the header and the import
+library.
 
 ## Notes
 

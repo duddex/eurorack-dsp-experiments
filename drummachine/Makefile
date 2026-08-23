@@ -1,0 +1,44 @@
+EURORACK ?= ../eurorack
+ROOT     ?= ..
+
+CXX      ?= g++
+# -DTEST is the stmlib switch for host builds: it drops the .ramtext section
+# attribute and swaps the ARM inline assembly in stmlib/dsp/dsp.h for plain C++.
+CXXFLAGS := -O2 -g -Wall -DTEST -I$(EURORACK) -I$(ROOT) $(CXXFLAGS)
+# -lwinmm provides waveOut, the Windows multimedia playback API.
+LDFLAGS  := -static-libgcc -static-libstdc++ -lwinmm
+
+TARGET    = drummachine.exe
+BUILD_DIR = build
+
+VPATH = .:$(ROOT)/audio:$(EURORACK)/peaks:$(EURORACK)/peaks/drums:$(EURORACK)/stmlib/utils
+
+CC_FILES = drummachine.cc \
+	wave_out.cc \
+	bass_drum.cc \
+	fm_drum.cc \
+	high_hat.cc \
+	snare_drum.cc \
+	resources.cc \
+	random.cc
+
+OBJS = $(addprefix $(BUILD_DIR)/,$(CC_FILES:.cc=.o))
+
+all: $(TARGET)
+
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
+
+$(BUILD_DIR)/%.o: %.cc | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(TARGET): $(OBJS)
+	$(CXX) -o $@ $(OBJS) $(LDFLAGS)
+
+demo: $(TARGET)
+	./$(TARGET)
+
+clean:
+	rm -rf $(BUILD_DIR) $(TARGET)
+
+.PHONY: all demo clean
