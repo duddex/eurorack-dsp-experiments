@@ -21,7 +21,7 @@ produced the same SHA256 hash:
 4403723F744A1EF7A027180F73E2AACB82A1468EE1772634CBEF3233BFFAE76F
 ```
 
-The code commit has not been pushed to the remote yet.
+The code commit and this handoff document are published on the remote.
 
 ## Repository Layout
 
