@@ -9,10 +9,7 @@
 #include <string>
 #include <vector>
 
-#include "peaks/drums/bass_drum.h"
-#include "peaks/drums/fm_drum.h"
-#include "peaks/drums/high_hat.h"
-#include "peaks/drums/snare_drum.h"
+#include "drums/drum_kit.h"
 #include "stmlib/utils/random.h"
 
 namespace {
@@ -20,33 +17,9 @@ namespace {
 // The Peaks drum models hardcode their envelope timings for 48kHz.
 const uint32_t kSampleRate = 48000;
 
-enum VoiceId {
-  VOICE_BD,
-  VOICE_SD,
-  VOICE_HH,
-  VOICE_FM,
-  VOICE_COUNT
-};
-
-struct Voice {
-  const char* name;
-  const char* option;
-  const char* parameter_names;
-  std::string pattern;
-  double gain;
-  uint16_t parameters[4];
-};
-
-Voice g_voices[VOICE_COUNT] = {
-  { "bass drum", "bd", "frequency,punch,tone,decay",
-    "X..x..X...X..x..", 1.00, { 32768, 40000, 32768, 32768 } },
-  { "snare drum", "sd", "frequency,tone,snappy,decay",
-    "....X.......X...", 0.80, { 32768, 20000, 32768, 32768 } },
-  { "high hat", "hh", "(none)",
-    "x.o.x.o.x.o.x.o.", 0.45, { 0, 0, 0, 0 } },
-  { "fm drum", "fm", "frequency,fm-amount,decay,noise",
-    "", 0.70, { 25000, 8192, 65535, 0 } },
-};
+std::string g_pattern[drums::VOICE_COUNT];
+double g_gain[drums::VOICE_COUNT];
+uint16_t g_parameters[drums::VOICE_COUNT][4];
 
 double g_bpm = 120.0;
 long g_bars = 2;
@@ -57,6 +30,17 @@ double g_master_gain = 1.0;
 bool g_normalize = true;
 uint32_t g_seed = 1;
 std::string g_output = "drumloop.wav";
+
+void InitializeVoiceSettings() {
+  for (size_t i = 0; i < drums::VOICE_COUNT; ++i) {
+    const drums::VoiceInfo& voice = drums::kVoices[i];
+    g_pattern[i] = voice.default_pattern;
+    g_gain[i] = voice.default_gain;
+    for (size_t parameter = 0; parameter < 4; ++parameter) {
+      g_parameters[i][parameter] = voice.default_parameters[parameter];
+    }
+  }
+}
 
 void PrintUsage(const char* program) {
   printf(
@@ -95,12 +79,13 @@ void PrintUsage(const char* program) {
       "\n"
       "Defaults per voice:\n",
       program, kSampleRate, g_output.c_str());
-  for (size_t i = 0; i < VOICE_COUNT; ++i) {
-    const Voice& v = g_voices[i];
+  for (size_t i = 0; i < drums::VOICE_COUNT; ++i) {
+    const drums::VoiceInfo& v = drums::kVoices[i];
     printf("  %-2s  %-10s  gain %.2f  pattern \"%s\"\n      params: %s = "
            "%u,%u,%u,%u\n",
-           v.option, v.name, v.gain, v.pattern.c_str(), v.parameter_names,
-           v.parameters[0], v.parameters[1], v.parameters[2], v.parameters[3]);
+           v.option, v.name, g_gain[i], g_pattern[i].c_str(),
+           v.parameter_names, g_parameters[i][0], g_parameters[i][1],
+           g_parameters[i][2], g_parameters[i][3]);
   }
   printf(
       "\n"
@@ -108,21 +93,6 @@ void PrintUsage(const char* program) {
       "  %s -t 92 -b 4 --bd \"X..x..X...X..x..\" --sd \"....X.......X..o\" \\\n"
       "      --hh \"xoxoxoxoxoxoxoxo\" -o funk.wav\n",
       program);
-}
-
-// Returns the velocity of a pattern character, or -1.0 if it is not valid.
-double VelocityFromChar(char c) {
-  switch (c) {
-    case 'X': return 1.0;
-    case 'x': return 0.85;
-    case 'o': return 0.5;
-    case '.': case '-': case '_': case '0': case ' ': return 0.0;
-    default: break;
-  }
-  if (c >= '1' && c <= '9') {
-    return static_cast<double>(c - '0') / 9.0;
-  }
-  return -1.0;
 }
 
 bool ParseDouble(const char* text, double* value) {
@@ -165,11 +135,11 @@ bool ParseParameters(const char* text, uint16_t* values) {
   return *p == '\0';
 }
 
-bool ValidatePattern(const Voice& voice) {
-  for (size_t i = 0; i < voice.pattern.size(); ++i) {
-    if (VelocityFromChar(voice.pattern[i]) < 0.0) {
+bool ValidatePattern(size_t voice_id) {
+  for (size_t i = 0; i < g_pattern[voice_id].size(); ++i) {
+    if (drums::VelocityFromChar(g_pattern[voice_id][i]) < 0.0) {
       fprintf(stderr, "error: invalid character '%c' in %s pattern\n",
-              voice.pattern[i], voice.name);
+              g_pattern[voice_id][i], drums::kVoices[voice_id].name);
       return false;
     }
   }
@@ -225,53 +195,6 @@ bool WriteWav(const char* path, const std::vector<int16_t>& samples) {
   return ok;
 }
 
-// The Peaks voices leave part of their state uninitialized in Init(), which is
-// harmless on the module but not when the objects live on a host stack.
-template<typename T>
-void ResetVoice(T* voice) {
-  memset(static_cast<void*>(voice), 0, sizeof(T));
-  voice->Init();
-}
-
-void RenderVoice(
-    VoiceId id,
-    const std::vector<peaks::GateFlags>& gates,
-    std::vector<int16_t>* out) {
-  uint16_t* parameters = g_voices[id].parameters;
-  switch (id) {
-    case VOICE_BD: {
-      peaks::BassDrum drum;
-      ResetVoice(&drum);
-      drum.Configure(parameters, peaks::CONTROL_MODE_FULL);
-      drum.Process(&gates[0], &(*out)[0], out->size());
-      break;
-    }
-    case VOICE_SD: {
-      peaks::SnareDrum drum;
-      ResetVoice(&drum);
-      drum.Configure(parameters, peaks::CONTROL_MODE_FULL);
-      drum.Process(&gates[0], &(*out)[0], out->size());
-      break;
-    }
-    case VOICE_HH: {
-      peaks::HighHat drum;
-      ResetVoice(&drum);
-      drum.Process(&gates[0], &(*out)[0], out->size());
-      break;
-    }
-    case VOICE_FM: {
-      peaks::FmDrum drum;
-      ResetVoice(&drum);
-      drum.set_sd_range(false);
-      drum.Configure(parameters, peaks::CONTROL_MODE_FULL);
-      drum.Process(&gates[0], &(*out)[0], out->size());
-      break;
-    }
-    default:
-      break;
-  }
-}
-
 const char* NextArgument(int argc, char** argv, int* i, const char* option) {
   if (*i + 1 >= argc) {
     fprintf(stderr, "error: %s requires a value\n", option);
@@ -281,24 +204,24 @@ const char* NextArgument(int argc, char** argv, int* i, const char* option) {
 }
 
 bool ParseVoiceArgument(int argc, char** argv, int* i, bool* error) {
-  for (size_t v = 0; v < VOICE_COUNT; ++v) {
+  for (size_t v = 0; v < drums::VOICE_COUNT; ++v) {
     char pattern_option[16];
     char gain_option[24];
     char params_option[24];
     snprintf(pattern_option, sizeof(pattern_option), "--%s",
-             g_voices[v].option);
+             drums::kVoices[v].option);
     snprintf(gain_option, sizeof(gain_option), "--%s-gain",
-             g_voices[v].option);
+             drums::kVoices[v].option);
     snprintf(params_option, sizeof(params_option), "--%s-params",
-             g_voices[v].option);
+             drums::kVoices[v].option);
 
     if (!strcmp(argv[*i], pattern_option)) {
-      g_voices[v].pattern = NextArgument(argc, argv, i, pattern_option);
+      g_pattern[v] = NextArgument(argc, argv, i, pattern_option);
       return true;
     }
     if (!strcmp(argv[*i], gain_option)) {
       const char* value = NextArgument(argc, argv, i, gain_option);
-      if (!ParseDouble(value, &g_voices[v].gain) || g_voices[v].gain < 0.0) {
+      if (!ParseDouble(value, &g_gain[v]) || g_gain[v] < 0.0) {
         fprintf(stderr, "error: invalid gain '%s'\n", value);
         *error = true;
       }
@@ -306,10 +229,10 @@ bool ParseVoiceArgument(int argc, char** argv, int* i, bool* error) {
     }
     if (!strcmp(argv[*i], params_option)) {
       const char* value = NextArgument(argc, argv, i, params_option);
-      if (!ParseParameters(value, g_voices[v].parameters)) {
+      if (!ParseParameters(value, g_parameters[v])) {
         fprintf(stderr,
                 "error: %s expects four values 0..65535 (%s), got '%s'\n",
-                params_option, g_voices[v].parameter_names, value);
+                params_option, drums::kVoices[v].parameter_names, value);
         *error = true;
       }
       return true;
@@ -321,6 +244,7 @@ bool ParseVoiceArgument(int argc, char** argv, int* i, bool* error) {
 }  // namespace
 
 int main(int argc, char** argv) {
+  InitializeVoiceSettings();
   for (int i = 1; i < argc; ++i) {
     const char* arg = argv[i];
     bool error = false;
@@ -390,8 +314,8 @@ int main(int argc, char** argv) {
     }
   }
 
-  for (size_t v = 0; v < VOICE_COUNT; ++v) {
-    if (!ValidatePattern(g_voices[v])) {
+  for (size_t v = 0; v < drums::VOICE_COUNT; ++v) {
+    if (!ValidatePattern(v)) {
       return 1;
     }
   }
@@ -415,9 +339,11 @@ int main(int argc, char** argv) {
   std::vector<double> velocity(total_samples, 0.0);
   std::vector<int16_t> voice_out(total_samples, 0);
 
-  for (size_t v = 0; v < VOICE_COUNT; ++v) {
-    const Voice& voice = g_voices[v];
-    if (voice.pattern.empty() || voice.gain <= 0.0) {
+  drums::DrumKit kit;
+  kit.Init();
+  for (size_t v = 0; v < drums::VOICE_COUNT; ++v) {
+    const drums::VoiceInfo& voice = drums::kVoices[v];
+    if (g_pattern[v].empty() || g_gain[v] <= 0.0) {
       continue;
     }
 
@@ -428,7 +354,7 @@ int main(int argc, char** argv) {
     size_t num_hits = 0;
     for (size_t step = 0; step < total_steps; ++step) {
       const double v_level =
-          VelocityFromChar(voice.pattern[step % voice.pattern.size()]);
+          drums::VelocityFromChar(g_pattern[v][step % g_pattern[v].size()]);
       if (v_level <= 0.0) {
         continue;
       }
@@ -456,13 +382,15 @@ int main(int argc, char** argv) {
       ++num_hits;
     }
 
-    RenderVoice(static_cast<VoiceId>(v), gates, &voice_out);
+    kit.Configure(static_cast<drums::VoiceId>(v), g_parameters[v]);
+    kit.Process(static_cast<drums::VoiceId>(v), &gates[0], &voice_out[0],
+                voice_out.size());
     for (size_t i = 0; i < total_samples; ++i) {
-      mix[i] += static_cast<double>(voice_out[i]) * velocity[i] * voice.gain;
+      mix[i] += static_cast<double>(voice_out[i]) * velocity[i] * g_gain[v];
     }
     printf("%-10s %3u hits  gain %.2f  pattern \"%s\"\n",
-           voice.name, static_cast<unsigned>(num_hits), voice.gain,
-           voice.pattern.c_str());
+           voice.name, static_cast<unsigned>(num_hits), g_gain[v],
+           g_pattern[v].c_str());
   }
 
   double peak = 0.0;
